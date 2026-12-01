@@ -2137,6 +2137,7 @@ canvas.addEventListener('pointerdown',()=>hoverParcel(null));
   $('bHelp').addEventListener('click',e=>{ e.stopPropagation(); closeAll(); openH(); }); $('helpX').onclick=closeH; $('helpOk').onclick=closeH;
   let seen=false; try{ seen=!!localStorage.getItem('bpstHelp1'); }catch(_){}
   if(!seen) setTimeout(openH,700); }
+try{ if(matchMedia('(max-width:720px)').matches) document.getElementById('side').classList.add('collapsed'); }catch(_){}
 resize(); setDesign(false); $('loading').style.display='none';
 const HOME=PRESETS.find(p=>p.n.startsWith('Půdorys shora')); go(HOME); [350,1000,2200].forEach(t=>setTimeout(()=>{ if(!window.__moved) go(HOME); },t)); ['pointerdown','wheel','keydown'].forEach(ev=>addEventListener(ev,()=>{ window.__moved=true; },{once:true,capture:true})); window.__dbg={camera,orbit,enToLocal};   // výchozí pohled vždy půdorysně zhora na střed areálu
 requestAnimationFrame(tick);
