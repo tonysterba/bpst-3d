@@ -89,6 +89,10 @@
   #tipGo button{padding:6px 10px;font-size:12px;font-weight:600;white-space:nowrap}
   #tipGo .x{border:0;padding:4px 7px;color:var(--muted);font-size:15px}
   @media (max-width:720px){ #modeSw{left:104px;right:72px;transform:none;justify-content:space-between} #modeSw button{flex:1;padding:8px 4px;font-size:12px} #tipGo{bottom:92px;flex-wrap:wrap;padding-right:34px} #tipGo span{flex:1 1 100%} #tipGo .x{position:absolute;right:6px;top:6px} }
+  #side.collapsed{display:none}
+  body.sideOff #toggle{display:block;position:fixed;top:12px;left:12px;z-index:5}
+  #sideX{position:absolute;top:8px;right:8px;border:0;padding:4px 8px;font-size:15px;line-height:1;color:var(--muted);text-align:center}
+  #side h1{padding-right:28px}
 </style>
 </head>
 <body>
@@ -96,8 +100,9 @@
 <div id="loading">Načítám terén a ortofoto…</div>
 <div id="err"></div>
 
-<button id="toggle" class="panel" onclick="document.getElementById('side').classList.toggle('collapsed')">☰ Menu</button>
+<button id="toggle" class="panel">☰ Menu</button>
 <div id="side" class="panel">
+  <button id="sideX" aria-label="Skrýt menu" title="Skrýt menu">✕</button>
   <h1>Platforma Business Park Staré Město</h1>
   <div class="sub">BPST Staré Město · terén DMR 5G, ortofoto ČÚZK, parcely RÚIAN</div>
 
@@ -2156,7 +2161,9 @@ canvas.addEventListener('pointerdown',()=>hoverParcel(null));
   $('bHelp').addEventListener('click',e=>{ e.stopPropagation(); closeAll(); openH(); }); $('helpX').onclick=closeH; $('helpOk').onclick=closeH;
   let seen=false; try{ seen=!!localStorage.getItem('bpstHelp1'); }catch(_){}
   if(!seen) setTimeout(openH,700); }
-try{ if(matchMedia('(max-width:720px)').matches) document.getElementById('side').classList.add('collapsed'); }catch(_){}
+{ const sideSet=off=>{ $('side').classList.toggle('collapsed',off); document.body.classList.toggle('sideOff',off); resize(); };
+  $('toggle').onclick=()=>sideSet(!$('side').classList.contains('collapsed')); $('sideX').onclick=()=>sideSet(true);
+  try{ if(matchMedia('(max-width:720px)').matches){ $('side').classList.add('collapsed'); document.body.classList.add('sideOff'); } }catch(_){} }
 resize(); setDesign(false); $('loading').style.display='none';
 const HOME=PRESETS.find(p=>p.n.startsWith('Půdorys shora')); go(HOME); [350,1000,2200].forEach(t=>setTimeout(()=>{ if(!window.__moved) go(HOME); },t)); ['pointerdown','wheel','keydown'].forEach(ev=>addEventListener(ev,()=>{ window.__moved=true; },{once:true,capture:true})); window.__dbg={camera,orbit,enToLocal};   // výchozí pohled vždy půdorysně zhora na střed areálu
 requestAnimationFrame(tick);
