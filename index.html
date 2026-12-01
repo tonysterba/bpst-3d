@@ -56,7 +56,7 @@
   #north{position:fixed;right:20px;bottom:130px;width:46px;height:46px;pointer-events:none}
   @media (max-width:720px){
     #side{width:calc(100% - 24px);max-height:calc(100% - 160px);top:56px;bottom:auto}
-    #side.collapsed{max-height:42px;overflow:hidden}
+    #side.collapsed{display:none}
     #toggle{display:block;position:fixed;top:12px;left:12px;z-index:5}
     #hud{top:60px;right:12px;min-width:0} #help{display:none} #north{bottom:auto;top:12px;right:12px}
   }
@@ -81,6 +81,14 @@
   #helpOk{width:100%;background:#e8552c;border-color:#e8552c;color:#fff;font-weight:600;font-size:15px;padding:11px 14px;text-align:center;margin-top:4px}
   @media (max-width:720px){ .dk{min-width:0;flex:1;padding:7px 3px 5px;font-size:9.5px} #dock{width:calc(100% - 16px)} .pop{bottom:82px} }
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:9;color:var(--muted)}
+  #modeSw{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:2px;padding:4px;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px}
+  #modeSw button{padding:8px 14px;font-size:13px;font-weight:600;border:0;border-radius:10px;text-align:center;white-space:nowrap;color:var(--muted)}
+  #modeSw button.on{background:#47ce98;color:#06281b}
+  #tipGo{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:10px;max-width:calc(100vw - 20px);padding:10px 12px 10px 14px;background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;font-size:13px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  #tipGo.open{display:flex}
+  #tipGo button{padding:6px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+  #tipGo .x{border:0;padding:4px 7px;color:var(--muted);font-size:15px}
+  @media (max-width:720px){ #modeSw{left:104px;right:72px;transform:none;justify-content:space-between} #modeSw button{flex:1;padding:8px 4px;font-size:12px} #tipGo{bottom:92px;flex-wrap:wrap;padding-right:34px} #tipGo span{flex:1 1 100%} #tipGo .x{position:absolute;right:6px;top:6px} }
 </style>
 </head>
 <body>
@@ -103,9 +111,9 @@
   <h2>Pohledy</h2>
   <div class="rose" id="presets"></div>
   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:nowrap">
-    <button id="bOrbit" class="on">Orbit</button>
-    <button id="bCar" title="Jízda ve Land Roveru Defender (pohled zezadu jako v GTA)">🚙 Auto</button>
-    <button id="bFly">✈ Cirrus</button>
+    <button id="bOrbit" class="on" style="display:none">Orbit</button>
+    <button id="bCar" style="display:none" title="Jízda ve Land Roveru Defender (pohled zezadu jako v GTA)">🚙 Auto</button>
+    <button id="bFly" style="display:none">✈ Cirrus</button>
   </div>
 
 </div>
@@ -144,6 +152,8 @@
   <button class="dk" id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg><span>Ovládání</span></button>
   <button class="dk" id="bNight" title="Noční režim: tmavá scéna, svítící logo a okna"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><span>Noc</span></button>
 </div>
+<div id="modeSw"><button id="swOrbit" class="on">Půdorys</button><button id="swCar">Auto</button><button id="swFly">Letadlo</button></div>
+<div id="tipGo"><span>V modelu se můžete <b>projet autem</b> nebo <b>proletět letadlem</b>.</span><button id="tipCar">Auto</button><button id="tipFly">Letadlo</button><button class="x" id="tipX" aria-label="Zavřít">✕</button></div>
 <div id="helpDlg"><div class="box">
   <button class="hx" id="helpX" aria-label="Zavřít">✕</button>
   <h2>Ovládání 3D mapy</h2>
@@ -1889,6 +1899,15 @@ function stopFly(){
 }
 $('bScenA').onclick=()=>{}; const _unused=()=>{ L.scenA=!L.scenA; if(L.scenA) L.kamex=false; SCENA_PLAN=L.scenA; $('bScenA').classList.toggle('on',L.scenA); gradeTerrain(); setDesign(DESIGN); };
 $('bFly').onclick=()=>{ if(mode==='fly') stopFly(); else startFly(); };
+{ const goOrbit=()=>{ if(mode==='fly') stopFly(); else { if(pl.isLocked)pl.unlock(); setMode('orbit'); } };
+  const goCar=()=>{ if(mode==='fly') stopFly(); if(mode!=='car'){ if(pl.isLocked)pl.unlock(); setMode('car'); canvas.focus(); } };
+  const goFly=()=>{ if(mode!=='fly') startFly(); };
+  $('swOrbit').onclick=()=>{ goOrbit(); go(PRESETS[4]); }; $('swCar').onclick=goCar; $('swFly').onclick=goFly;
+  setInterval(()=>{ $('swOrbit').classList.toggle('on',mode==='orbit'); $('swCar').classList.toggle('on',mode==='car'); $('swFly').classList.toggle('on',mode==='fly'); },250);
+  const tip=$('tipGo'); const hideTip=()=>tip.classList.remove('open'); let tipDone=false;
+  $('tipX').onclick=hideTip; $('tipCar').onclick=()=>{ hideTip(); goCar(); }; $('tipFly').onclick=()=>{ hideTip(); goFly(); };
+  const tryTip=()=>{ if(tipDone) return; if(mode!=='orbit'){ tipDone=true; return; } if($('helpDlg').classList.contains('open')){ setTimeout(tryTip,2000); return; } tipDone=true; tip.classList.add('open'); setTimeout(hideTip,14000); };
+  setTimeout(tryTip,10000); }
 addEventListener('keydown',e=>{ if(mode!=='fly') return; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   if(e.code==='Escape') stopFly(); if(e.code==='KeyH') { FL.assist=!FL.assist; flyMsg(FL.assist?'Autostabilizace ZAP':'Autostabilizace VYP'); } if(e.code==='KeyR') flyReset(); if(e.code==='KeyC'&&COCK) COCK.panelMode=COCK.panelMode?0:1; });
 { let drag=null; canvas.addEventListener('pointerdown',e=>{ if(mode==='fly') drag=[e.clientX,e.clientY]; }); addEventListener('pointerup',()=>{ drag=null; });
